@@ -1,0 +1,48 @@
+add_newline = false
+
+format = """
+$username$hostname$directory$git_branch$git_status$nodejs$php$python
+$character"""
+
+right_format = "$cmd_duration$time"
+
+[username]
+show_always = true
+format = "[$user]($style)"
+style_user = "bold green"
+style_root = "bold red"
+
+[hostname]
+ssh_only = false
+format = "[@$hostname]($style) "
+style = "bold green"
+trim_at = "."
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+
+[directory]
+truncation_length = 6
+truncate_to_repo = false
+
+[git_branch]
+format = "[$symbol$branch]($style) "
+
+[git_status]
+format = '([\[$all_status$ahead_behind\]]($style) )'
+
+[time]
+disabled = false
+format = "[$time]($style)"
+time_format = "%H:%M"
+
+[cmd_duration]
+min_time = 2000
+format = "[$duration]($style) "
+
+[package]
+disabled = false
+
+[docker_context]
+disabled = true

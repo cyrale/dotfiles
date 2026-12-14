@@ -1,0 +1,110 @@
+# ---------- Profiling (uncomment to diagnose) ----------
+# zmodload zsh/zprof
+
+# ---------- PATH ----------
+typeset -U path
+path=(
+  $HOME/.mammouth/bin
+  $HOME/.lando/bin
+  /opt/local/bin
+  /opt/local/sbin
+  /usr/local/sbin
+  $path
+)
+
+# ---------- Environment variables ----------
+export SSH_AUTH_SOCK="$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
+[[ -f ~/.zsh_secrets ]] && source ~/.zsh_secrets
+
+# ---------- History ----------
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=50000
+setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS
+setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS INTERACTIVE_COMMENTS
+
+# ---------- Completion (with cache) ----------
+fpath=(~/.zsh/completions $fpath)
+autoload -Uz compinit
+if [[ -n ~/.zcompdump(#qN.mh+24) ]]; then
+  compinit
+else
+  compinit -C
+fi
+
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}' 'r:|[._-]=* r:|=*'
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*' cache-path ~/.zsh/cache
+zstyle ':completion:*' use-cache yes
+
+# ---------- Regenerate cached completions ----------
+regen-completions() {
+  mkdir -p ~/.zsh/completions
+
+  (( $+commands[starship] ))  && starship completions zsh        > ~/.zsh/completions/_starship
+  (( $+commands[chezmoi] ))   && chezmoi completion zsh          > ~/.zsh/completions/_chezmoi
+  (( $+commands[rclone] ))    && rclone completion zsh -         > ~/.zsh/completions/_rclone
+  (( $+commands[mise] ))      && mise completion zsh             > ~/.zsh/completions/_mise
+  (( $+commands[symfony] ))   && symfony completion zsh          > ~/.zsh/completions/_symfony
+  (( $+commands[bw] ))        && bw completion --shell zsh       > ~/.zsh/completions/_bw
+  (( $+commands[netbird] ))   && netbird completion zsh          > ~/.zsh/completions/_netbird
+  (( $+commands[docker] ))    && docker completion zsh           > ~/.zsh/completions/_docker
+  (( $+commands[composer] ))  && composer completion bash        > ~/.zsh/completions/composer.bash 2>/dev/null
+
+  rm -f ~/.zcompdump*
+  echo "Done. Restart your shell with: exec zsh"
+}
+
+# ---------- Aliases ----------
+alias g='git'
+alias gst='git status'
+alias ga='git add'
+alias gaa='git add --all'
+alias gc='git commit -v'
+alias gcm='git commit -m'
+alias gco='git checkout'
+alias gcb='git checkout -b'
+alias gb='git branch'
+alias gd='git diff'
+alias gl='git pull'
+alias gp='git push'
+alias glog='git log --oneline --graph --decorate'
+
+alias grep='grep --color'
+
+alias l='ls -lFh'
+alias la="ls -lAFh"
+alias ll="ls -l"
+
+# ---------- Navigation ----------
+..() { cd "$(printf '../%.0s' {1..${1:-1}})"; }
+
+for n in {2..9}; do
+  alias "$(printf '.%.0s' {1..$((n+1))})"="cd $(printf '../%.0s' {1..$n})"
+done
+
+# ---------- sudo with Esc Esc ----------
+sudo-command-line() {
+  [[ -z $BUFFER ]] && BUFFER="$(fc -ln -1)"
+  [[ $BUFFER == sudo\ * ]] && BUFFER="${BUFFER#sudo }" || BUFFER="sudo $BUFFER"
+  CURSOR=${#BUFFER}
+}
+zle -N sudo-command-line
+bindkey '\e\e' sudo-command-line
+
+# ---------- fzf ----------
+source /opt/local/share/fzf/shell/key-bindings.zsh
+source /opt/local/share/fzf/shell/completion.zsh
+
+# ---------- Tools (init) ----------
+eval "$(mise activate zsh)"
+eval "$(zoxide init zsh)"
+eval "$(starship init zsh)"
+
+# ---------- Plugins (always last) ----------
+source /opt/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /opt/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# ---------- Profiling (end) ----------
+# zprof
