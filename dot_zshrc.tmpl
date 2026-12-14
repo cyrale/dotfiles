@@ -5,15 +5,19 @@
 typeset -U path
 path=(
   $HOME/.mammouth/bin
+{{- if eq .chezmoi.os "darwin" }}
   $HOME/.lando/bin
   /opt/local/bin
   /opt/local/sbin
   /usr/local/sbin
+{{- end }}
   $path
 )
 
 # ---------- Environment variables ----------
+{{ if eq .chezmoi.os "darwin" -}}
 export SSH_AUTH_SOCK="$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
+{{- end }}
 [[ -f ~/.zsh_secrets ]] && source ~/.zsh_secrets
 
 # ---------- History ----------
@@ -57,25 +61,34 @@ regen-completions() {
 }
 
 # ---------- Aliases ----------
-alias g='git'
-alias gst='git status'
-alias ga='git add'
-alias gaa='git add --all'
-alias gc='git commit -v'
-alias gcm='git commit -m'
-alias gco='git checkout'
-alias gcb='git checkout -b'
-alias gb='git branch'
-alias gd='git diff'
-alias gl='git pull'
-alias gp='git push'
-alias glog='git log --oneline --graph --decorate'
+if (( $+commands[git] )); then
+  alias g='git'
+  alias gst='git status'
+  alias ga='git add'
+  alias gaa='git add --all'
+  alias gc='git commit -v'
+  alias gcm='git commit -m'
+  alias gco='git checkout'
+  alias gcb='git checkout -b'
+  alias gb='git branch'
+  alias gd='git diff'
+  alias gl='git pull'
+  alias gp='git push'
+  alias glog='git log --oneline --graph --decorate'
+fi
 
 alias grep='grep --color'
 
-alias l='ls -lFh'
+
+{{ if eq .chezmoi.os "darwin" -}}
+alias l="ls -lFh"
 alias la="ls -lAFh"
 alias ll="ls -l"
+{{- else -}}
+alias l="ls -lFh --color=auto"
+alias la="ls -lAFh --color=auto"
+alias ll="ls -l --color=auto"
+{{- end }}
 
 # ---------- Navigation ----------
 ..() { cd "$(printf '../%.0s' {1..${1:-1}})"; }
@@ -94,17 +107,15 @@ zle -N sudo-command-line
 bindkey '\e\e' sudo-command-line
 
 # ---------- fzf ----------
-source /opt/local/share/fzf/shell/key-bindings.zsh
-source /opt/local/share/fzf/shell/completion.zsh
+(( $+commands[fzf] )) && source <(fzf --zsh)
 
 # ---------- Tools (init) ----------
-eval "$(mise activate zsh)"
-eval "$(zoxide init zsh)"
-eval "$(starship init zsh)"
+(( $+commands[mise] ))     && eval "$(mise activate zsh)"
+(( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
 
 # ---------- Plugins (always last) ----------
-source /opt/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-source /opt/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+(( $+commands[fzf] )) && source <(fzf --zsh)
 
 # ---------- Profiling (end) ----------
 # zprof
