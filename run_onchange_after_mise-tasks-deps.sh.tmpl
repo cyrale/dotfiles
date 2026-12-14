@@ -1,7 +1,7 @@
 {{ if .dev -}}
 #!/usr/bin/env bash
-# package.json hash: {{ include "dot_config/mise/package.json" | sha256sum }}
-# lockfile hash: {{ include "dot_config/mise/package-lock.json" | sha256sum }}
+# package.json hash: {{ include "private_dot_config/mise/package.json" | sha256sum }}
+# lockfile hash: {{ include "private_dot_config/mise/package-lock.json" | sha256sum }}
 set -eu
 
 # Run only if mise is available on this machine
