@@ -80,7 +80,6 @@ fi
 
 alias grep='grep --color'
 
-
 {{ if eq .chezmoi.os "darwin" -}}
 alias l="ls -lFh"
 alias la="ls -lAFh"
@@ -90,6 +89,16 @@ alias l="ls -lFh --color=auto"
 alias la="ls -lAFh --color=auto"
 alias ll="ls -l --color=auto"
 {{- end }}
+
+# bat: Debian/Ubuntu install it as "batcat"
+if (( ! $+commands[bat] )) && (( $+commands[batcat] )); then
+  alias bat='batcat'
+fi
+
+# Use bat as man pager
+if (( $+commands[bat] )) || (( $+commands[batcat] )); then
+  export MANPAGER="sh -c 'col -bx | ${commands[bat]:-batcat} -l man -p'"
+fi
 
 # ---------- Navigation ----------
 ..() { cd "$(printf '../%.0s' {1..${1:-1}})"; }
