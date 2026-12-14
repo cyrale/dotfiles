@@ -4,8 +4,9 @@
 # ---------- PATH ----------
 typeset -U path
 path=(
-  $HOME/.mammouth/bin
+  $HOME/.local/bin
 {{- if eq .chezmoi.os "darwin" }}
+  $HOME/.mammouth/bin
   $HOME/.lando/bin
   /opt/local/bin
   /opt/local/sbin

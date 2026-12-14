@@ -1,0 +1,23 @@
+#!/bin/sh
+set -e
+
+{{- if eq .chezmoi.os "darwin" }}
+# macOS: MacPorts
+sudo port install starship zoxide fzf zsh-autosuggestions zsh-syntax-highlighting bat
+
+{{- if .dev }}
+sudo port install mise
+{{- end }}
+
+{{- else if eq .chezmoi.os "linux" -}}
+# Linux: apt
+sudo apt update
+sudo apt install -y zsh git curl fzf zoxide bat zsh-autosuggestions zsh-syntax-highlighting
+
+# Not in apt (or too old): official install scripts
+command -v starship >/dev/null || curl -sS https://starship.rs/install.sh | sh -s -- -y
+
+{{- if .dev }}
+command -v mise >/dev/null || curl https://mise.run | sh
+{{- end }}
+{{- end }}
