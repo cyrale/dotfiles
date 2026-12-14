@@ -3,7 +3,7 @@ set -e
 
 {{- if eq .chezmoi.os "darwin" }}
 # macOS: MacPorts
-sudo port install starship zoxide fzf zsh-autosuggestions zsh-syntax-highlighting bat
+sudo port install starship zoxide fzf zsh-autosuggestions zsh-syntax-highlighting bat bat-extras
 
 {{- if .dev }}
 sudo port install mise
