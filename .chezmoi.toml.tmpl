@@ -1,0 +1,7 @@
+{{- $dev := promptBoolOnce . "dev" "Machine de développement (mise, etc.)" (eq .chezmoi.os "darwin") -}}
+
+[edit]
+  command = "nano"
+
+[data]
+  dev = {{ $dev }}
