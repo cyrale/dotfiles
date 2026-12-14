@@ -9,7 +9,7 @@ sudo port install starship zoxide fzf zsh-autosuggestions zsh-syntax-highlightin
 sudo port install mise
 {{- end }}
 
-{{- else if eq .chezmoi.os "linux" -}}
+{{- else if eq .chezmoi.os "linux" }}
 # Linux: apt
 sudo apt update
 sudo apt install -y zsh git curl fzf zoxide bat zsh-autosuggestions zsh-syntax-highlighting
