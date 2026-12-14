@@ -115,7 +115,17 @@ bindkey '\e\e' sudo-command-line
 (( $+commands[starship] )) && eval "$(starship init zsh)"
 
 # ---------- Plugins (always last) ----------
-(( $+commands[fzf] )) && source <(fzf --zsh)
+{{- if eq .chezmoi.os "darwin" }}
+[[ -f /opt/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && \
+  source /opt/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+[[ -f /opt/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && \
+source /opt/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+{{- else -}}
+[[ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && \
+  source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+[[ -f /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && \
+  source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+{{- end }}
 
 # ---------- Profiling (end) ----------
 # zprof
