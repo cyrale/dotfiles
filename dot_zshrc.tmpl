@@ -1,6 +1,11 @@
 # ---------- Profiling (uncomment to diagnose) ----------
 # zmodload zsh/zprof
 
+# Fall back to a standard TERM when the terminfo entry is unknown
+if [[ "$TERM" == xterm-ghostty ]] && ! infocmp xterm-ghostty >/dev/null 2>&1; then
+  export TERM=xterm-256color
+fi
+
 # ---------- PATH ----------
 typeset -U path
 path=(
