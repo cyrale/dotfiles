@@ -1,6 +1,6 @@
 {{ if .dev -}}
 #!/usr/bin/env bash
-# mise config hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+# mise config hash: {{ include "private_dot_config/mise/config.toml" | sha256sum }}
 set -eu
 
 # Run only if mise is available on this machine
