@@ -1,0 +1,10 @@
+{{ if eq .chezmoi.os "linux" -}}
+#!/usr/bin/env bash
+# terminfo hash: {{ include "xterm-ghostty.terminfo" | sha256sum }}
+set -eu
+
+# Install Ghostty terminfo system-wide (so root and sudo -i see it)
+if ! infocmp xterm-ghostty >/dev/null 2>&1; then
+  sudo tic -x -o /usr/share/terminfo "{{ .chezmoi.sourceDir }}/xterm-ghostty.terminfo"
+fi
+{{ end -}}
