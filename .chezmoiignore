@@ -1,1 +1,9 @@
 xterm-ghostty.terminfo
+
+{{ if not .dev }}
+.config/mise
+{{ end }}
+
+.config/mise/node_modules
+
+.zsh_secrets

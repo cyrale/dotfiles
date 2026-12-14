@@ -55,12 +55,15 @@ regen-completions() {
   (( $+commands[starship] ))  && starship completions zsh        > ~/.zsh/completions/_starship
   (( $+commands[chezmoi] ))   && chezmoi completion zsh          > ~/.zsh/completions/_chezmoi
   (( $+commands[rclone] ))    && rclone completion zsh -         > ~/.zsh/completions/_rclone
-  (( $+commands[mise] ))      && mise completion zsh             > ~/.zsh/completions/_mise
-  (( $+commands[symfony] ))   && symfony completion zsh          > ~/.zsh/completions/_symfony
   (( $+commands[bw] ))        && bw completion --shell zsh       > ~/.zsh/completions/_bw
   (( $+commands[netbird] ))   && netbird completion zsh          > ~/.zsh/completions/_netbird
   (( $+commands[docker] ))    && docker completion zsh           > ~/.zsh/completions/_docker
   (( $+commands[composer] ))  && composer completion bash        > ~/.zsh/completions/composer.bash 2>/dev/null
+
+{{ if .dev -}}
+  (( $+commands[mise] ))      && mise completion zsh             > ~/.zsh/completions/_mise
+  (( $+commands[symfony] ))   && symfony completion zsh          > ~/.zsh/completions/_symfony
+{{ end -}}
 
   rm -f ~/.zcompdump*
   echo "Done. Restart your shell with: exec zsh"
@@ -120,9 +123,12 @@ bindkey '\e\e' sudo-command-line
 (( $+commands[fzf] )) && source <(fzf --zsh)
 
 # ---------- Tools (init) ----------
-(( $+commands[mise] ))     && eval "$(mise activate zsh)"
-(( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"
 (( $+commands[starship] )) && eval "$(starship init zsh)"
+(( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"
+
+{{ if .dev -}}
+(( $+commands[mise] ))     && eval "$(mise activate zsh)"
+{{ end -}}
 
 # ---------- Plugins (always last) ----------
 {{- if eq .chezmoi.os "darwin" }}

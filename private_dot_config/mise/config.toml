@@ -1,0 +1,6 @@
+[tools]
+node = "26"
+npm = "11"
+pnpm = "latest"
+usage = "latest"
+yarn = "latest"

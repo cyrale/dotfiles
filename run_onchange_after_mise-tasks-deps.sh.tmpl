@@ -1,0 +1,14 @@
+{{ if .dev -}}
+#!/usr/bin/env bash
+# package.json hash: {{ include "dot_config/mise/package.json" | sha256sum }}
+# lockfile hash: {{ include "dot_config/mise/package-lock.json" | sha256sum }}
+set -eu
+
+# Run only if mise is available on this machine
+command -v mise >/dev/null 2>&1 || exit 0
+
+cd "$HOME/.config/mise"
+
+# Use the Node version managed by mise to install the task dependencies
+mise exec -- npm ci
+{{ end -}}
