@@ -120,7 +120,20 @@ zle -N sudo-command-line
 bindkey '\e\e' sudo-command-line
 
 # ---------- fzf ----------
-(( $+commands[fzf] )) && source <(fzf --zsh)
+if (( $+commands[fzf] )) && fzf --zsh &>/dev/null; then
+  # fzf >= 0.48: integration built into the binary
+  source <(fzf --zsh)
+elif (( $+commands[fzf] )); then
+{{- if eq .chezmoi.os "darwin" }}
+  # MacPorts: scripts shipped with the package
+  [[ -f /opt/local/share/fzf/shell/key-bindings.zsh ]] && source /opt/local/share/fzf/shell/key-bindings.zsh
+  [[ -f /opt/local/share/fzf/shell/completion.zsh ]]   && source /opt/local/share/fzf/shell/completion.zsh
+{{- else }}
+  # Older Debian/Ubuntu packages ship the scripts here
+  [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]] && source /usr/share/doc/fzf/examples/key-bindings.zsh
+  [[ -f /usr/share/doc/fzf/examples/completion.zsh ]]   && source /usr/share/doc/fzf/examples/completion.zsh
+{{- end }}
+fi
 
 # ---------- Tools (init) ----------
 (( $+commands[starship] )) && eval "$(starship init zsh)"
@@ -135,7 +148,7 @@ bindkey '\e\e' sudo-command-line
 [[ -f /opt/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && \
   source /opt/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 [[ -f /opt/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && \
-source /opt/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+  source /opt/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 {{- else -}}
 [[ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && \
   source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
