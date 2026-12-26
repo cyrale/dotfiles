@@ -1,0 +1,4 @@
+packages:
+  common: [zsh, git, curl, starship, zoxide, fzf, zsh-autosuggestions, zsh-syntax-highlighting, bat]
+  apt: []
+  port: [bat-extras]

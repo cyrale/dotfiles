@@ -4,7 +4,7 @@ set -e
 {{- if eq .chezmoi.os "darwin" }}
 
 # macOS: MacPorts (sudo only if something is missing)
-pkgs="starship zoxide fzf zsh-autosuggestions zsh-syntax-highlighting bat bat-extras"
+pkgs="{{ concat .packages.common .packages.port | join " " }}"
 {{- if .dev }}
 pkgs="$pkgs mise"
 {{- end }}
@@ -21,7 +21,7 @@ fi
 {{- else if eq .chezmoi.os "linux" }}
 
 # Linux: apt (sudo only if something is missing)
-pkgs="zsh git curl starship zoxide fzf zsh-autosuggestions zsh-syntax-highlighting bat"
+pkgs="{{ concat .packages.common .packages.apt | join " " }}"
 if ! dpkg -s $pkgs >/dev/null 2>&1; then
   sudo apt update
   sudo apt install -y $pkgs
