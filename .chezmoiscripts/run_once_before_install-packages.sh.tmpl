@@ -2,17 +2,30 @@
 set -e
 
 {{- if eq .chezmoi.os "darwin" }}
-# macOS: MacPorts
-sudo port install starship zoxide fzf zsh-autosuggestions zsh-syntax-highlighting bat bat-extras
 
+# macOS: MacPorts (sudo only if something is missing)
+pkgs="starship zoxide fzf zsh-autosuggestions zsh-syntax-highlighting bat bat-extras"
 {{- if .dev }}
-sudo port install mise
+pkgs="$pkgs mise"
 {{- end }}
 
+missing=""
+for p in $pkgs; do
+  port -q installed "$p" 2>/dev/null | grep -q '(active)' || missing="$missing $p"
+done
+
+if [ -n "$missing" ]; then
+  sudo port install $missing
+fi
+
 {{- else if eq .chezmoi.os "linux" }}
-# Linux: apt
-sudo apt update
-sudo apt install -y zsh git curl fzf zoxide bat zsh-autosuggestions zsh-syntax-highlighting
+
+# Linux: apt (sudo only if something is missing)
+pkgs="zsh git curl fzf zoxide bat zsh-autosuggestions zsh-syntax-highlighting"
+if ! dpkg -s $pkgs >/dev/null 2>&1; then
+  sudo apt update
+  sudo apt install -y $pkgs
+fi
 
 # Not in apt (or too old): official install scripts
 command -v starship >/dev/null || curl -sS https://starship.rs/install.sh | sh -s -- -y
@@ -20,4 +33,5 @@ command -v starship >/dev/null || curl -sS https://starship.rs/install.sh | sh -
 {{- if .dev }}
 command -v mise >/dev/null || curl https://mise.run | sh
 {{- end }}
+
 {{- end }}
